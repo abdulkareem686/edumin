@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Add Subject to Class - EduSuite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/assets/images/favicon.ico">
+    <link href="/assets/css/icons.min.css" rel="stylesheet" type="text/css">
+    <link href="/assets/css/app.min.css" rel="stylesheet" type="text/css" id="light-style">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+        <!-- Alhamdulillahi Academy - Heritage 2027 UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+    <link href="/assets/css/theme-2027.css" rel="stylesheet" type="text/css">
+    <script src="/assets/js/theme-2027.js"></script>
+</head>
+
+<body class="loading" data-layout-config='{"leftSideBarTheme":"dark","layoutBoxed":false, "leftSidebarCondensed":false, "leftSidebarScrollable":false,"darkMode":false, "showRightSidebarOnStart": true}'>
+    <div class="wrapper">
+        <%- include('partials/admin-sidebar') %>
+
+        <div class="content-page">
+            <div class="content">
+                <%- include('partials/admin-navbar') %>
+
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="page-title-box">
+                                <div class="page-title-right">
+                                    <ol class="breadcrumb m-0">
+                                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                                        <li class="breadcrumb-item"><a href="/view-subjects">Subjects</a></li>
+                                        <li class="breadcrumb-item active">Add Subject to Class</li>
+                                    </ol>
+                                </div>
+                                <h4 class="page-title">
+                                    <i class="bi bi-journal-plus text-primary me-2"></i>Add Subject to a Single Class
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <% if (typeof notification !== 'undefined' && notification) { %>
+                        <div class="alert alert-<%= notification.type || 'info' %> alert-dismissible fade show" role="alert">
+                            <%= notification.message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% } %>
+
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <%= error %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% } %>
+
+                    <div class="row">
+                        <div class="col-lg-8 col-xl-7">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <div>
+                                            <h5 class="card-title mb-1">Subject Class Assignment</h5>
+                                            <p class="text-muted small mb-0">Assign or register a subject specifically for one single class.</p>
+                                        </div>
+                                        <a href="/view-subjects" class="btn btn-outline-secondary btn-sm">
+                                            <i class="bi bi-arrow-left me-1"></i>Back to Subjects
+                                        </a>
+                                    </div>
+
+                                    <form action="/add-subject-to-class" method="POST" id="singleClassSubjectForm">
+                                        <!-- Step 1: Select Class -->
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold">Select Class <span class="text-danger">*</span></label>
+                                            <select name="classId" class="form-select form-select-lg" required id="pageClassSelect">
+                                                <option value="">-- Choose Class --</option>
+                                                <% if (typeof classes !== 'undefined' && classes) { %>
+                                                    <% classes.forEach(function(cls) { %>
+                                                        <option value="<%= cls.id %>" <%= (typeof selectedClassId !== 'undefined' && selectedClassId == cls.id) ? 'selected' : '' %>>
+                                                            <%= cls.className %> (<%= cls.level %><%= cls.department ? ' - ' + cls.department : '' %>)
+                                                        </option>
+                                                    <% }); %>
+                                                <% } %>
+                                            </select>
+                                            <div class="form-text">The subject will be assigned only to this chosen class.</div>
+                                        </div>
+
+                                        <!-- Step 2: Subject Selection Option -->
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold d-block">Subject Selection</label>
+                                            <div class="btn-group w-100 mb-3" role="group">
+                                                <input type="radio" class="btn-check" name="subjectMode" id="pageModeExisting" value="existing" checked onchange="toggleSubjectMode('existing')">
+                                                <label class="btn btn-outline-primary" for="pageModeExisting">
+                                                    <i class="bi bi-collection me-1"></i> Pick Existing Subject
+                                                </label>
+
+                                                <input type="radio" class="btn-check" name="subjectMode" id="pageModeNew" value="new" onchange="toggleSubjectMode('new')">
+                                                <label class="btn btn-outline-primary" for="pageModeNew">
+                                                    <i class="bi bi-plus-circle me-1"></i> Create New Subject
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <!-- Option A: Existing Subject Dropdown -->
+                                        <div id="pageExistingSection" class="mb-4">
+                                            <label class="form-label fw-semibold">Choose From Existing Subjects <span class="text-danger">*</span></label>
+                                            <select name="existingSubjectId" id="pageExistingSubjectId" class="form-select">
+                                                <option value="">-- Select an Existing Subject --</option>
+                                                <% if (typeof allDistinctSubjects !== 'undefined' && allDistinctSubjects) { %>
+                                                    <% allDistinctSubjects.forEach(function(sub) { %>
+                                                        <option value="<%= sub.id %>"><%= sub.name %> <%= sub.subject_code ? '(' + sub.subject_code + ')' : '' %></option>
+                                                    <% }); %>
+                                                <% } %>
+                                            </select>
+                                            <div class="form-text">Reuse a subject already registered in the curriculum catalog.</div>
+                                        </div>
+
+                                        <!-- Option B: New Subject Inputs -->
+                                        <div id="pageNewSection" class="mb-4 p-3 bg-light rounded-3 border" style="display:none;">
+                                            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-pencil-square me-1"></i>New Subject Details</h6>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">Subject Name <span class="text-danger">*</span></label>
+                                                <input type="text" name="subjectName" id="pageSubjectName" class="form-control" placeholder="e.g. Agricultural Science, Further Mathematics">
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label">Subject Code (Optional)</label>
+                                                    <input type="text" name="subjectCode" id="pageSubjectCode" class="form-control font-monospace" placeholder="e.g. AGR101">
+                                                    <div class="form-text">Leave blank to auto-generate.</div>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label">Description (Optional)</label>
+                                                    <input type="text" name="description" class="form-control" placeholder="Brief subject description">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Step 3: Optional Teacher Assignment -->
+                                        <div class="mb-4">
+                                            <label class="form-label fw-semibold">Assign Subject Teacher (Optional)</label>
+                                            <select name="teacherId" class="form-select">
+                                                <option value="">-- Select Teacher Later --</option>
+                                                <% if (typeof teachers !== 'undefined' && teachers) { %>
+                                                    <% teachers.forEach(function(t) { %>
+                                                        <option value="<%= t.id %>"><%= t.firstName %> <%= t.lastName %></option>
+                                                    <% }); %>
+                                                <% } %>
+                                            </select>
+                                        </div>
+
+                                        <!-- Step 4: Auto-enroll checkbox -->
+                                        <div class="form-check form-switch mb-4">
+                                            <input class="form-check-input" type="checkbox" name="autoEnroll" id="pageAutoEnroll" value="1" checked>
+                                            <label class="form-check-label fw-semibold" for="pageAutoEnroll">
+                                                Automatically enroll all active students in this class into this subject
+                                            </label>
+                                            <div class="form-text">Students in this class will immediately have this subject in their continuous assessment roster.</div>
+                                        </div>
+
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold">
+                                                <i class="bi bi-check2-circle me-1"></i>Add Subject to Class
+                                            </button>
+                                            <a href="/view-subjects" class="btn btn-light px-4 py-2">Cancel</a>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Info Sidebar -->
+                        <div class="col-lg-4 col-xl-5">
+                            <div class="card border-0 shadow-sm bg-primary-subtle text-primary-emphasis mb-3">
+                                <div class="card-body">
+                                    <h5 class="fw-bold mb-2"><i class="bi bi-info-circle me-2"></i>Single Class Mode</h5>
+                                    <p class="small mb-2">
+                                        This form assigns a subject exclusively to <strong>one chosen class</strong> without affecting any other arms or classes in the same level.
+                                    </p>
+                                    <hr class="border-primary opacity-25">
+                                    <p class="small mb-0">
+                                        Need to register subjects for an entire level (e.g. all Primary classes or all Junior Secondary classes at once)? Use the 
+                                        <a href="/register-subjects" class="fw-bold text-decoration-underline text-primary">Register Subjects by Level</a> page instead.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-6">
+                            © EduSuite School Management System
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="/assets/js/vendor.min.js"></script>
+    <script src="/assets/js/app.min.js"></script>
+
+    <script>
+        function toggleSubjectMode(mode) {
+            const existSec = document.getElementById('pageExistingSection');
+            const newSec = document.getElementById('pageNewSection');
+            const existSelect = document.getElementById('pageExistingSubjectId');
+            const newNameInput = document.getElementById('pageSubjectName');
+
+            if (mode === 'existing') {
+                existSec.style.display = 'block';
+                newSec.style.display = 'none';
+                existSelect.required = true;
+                newNameInput.required = false;
+            } else {
+                existSec.style.display = 'none';
+                newSec.style.display = 'block';
+                existSelect.required = false;
+                newNameInput.required = true;
+            }
+        }
+        toggleSubjectMode('existing');
+    </script>
+</body>
+</html>
