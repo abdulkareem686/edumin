@@ -1,0 +1,73 @@
+<%- include('cbt-top', { pageTitle: 'Pending Marking', notice: message, problem: null }) %>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="card-title mb-0">Submitted attempts</h5>
+            <a href="/teacher/assessments" class="btn btn-sm btn-outline-secondary">My assessments</a>
+        </div>
+
+        <% if (attempts.length) { %>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Assessment</th>
+                        <th>Class / Subject</th>
+                        <th>Submitted</th>
+                        <th class="text-center">Objective</th>
+                        <th class="text-center">Theory marked</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% attempts.forEach(function (a) { %>
+                    <tr>
+                        <td>
+                            <div class="fw-semibold"><%= (a.firstName || '') + ' ' + (a.lastName || '') %></div>
+                            <div class="text-muted small"><%= a.admission_number || '' %></div>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold"><%= a.title %></div>
+                            <div class="text-muted" style="font-size:.72rem;"><%= assessmentTypes[a.assessment_type] || a.assessment_type %></div>
+                        </td>
+                        <td>
+                            <div class="small"><%= a.className || '—' %></div>
+                            <div class="text-muted small"><%= a.subject_name || '—' %></div>
+                        </td>
+                        <td class="small text-muted">
+                            <%= a.submitted_at ? new Date(a.submitted_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—' %>
+                        </td>
+                        <td class="text-center"><%= Number(a.objective_score) %></td>
+                        <td class="text-center">
+                            <span class="<%= Number(a.theory_marked) >= Number(a.theory_questions) ? 'text-success' : 'text-warning' %>">
+                                <%= a.theory_marked %> / <%= a.theory_questions %>
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-<%= (resultStatus[a.result_status] || {}).badge || 'secondary' %>">
+                                <%= (resultStatus[a.result_status] || {}).label || a.attempt_status %>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a href="/teacher/assessments/attempt/<%= a.attempt_id %>/mark" class="btn btn-sm <%= a.result_status === 'marked' || a.result_status === 'review' ? 'btn-outline-primary' : 'btn-primary' %>">
+                                <i class="bi bi-pen me-1"></i><%= a.result_status === 'pending_marking' || !a.result_status ? 'Mark' : 'Review' %>
+                            </a>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+        <div class="cbt-empty">
+            <i class="bi bi-check2-circle"></i>
+            Nothing is waiting to be marked. Submitted attempts appear here.
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('cbt-bottom') %>

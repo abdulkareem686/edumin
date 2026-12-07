@@ -1,0 +1,78 @@
+<%- include('cbt-top', { pageTitle: 'Assessment Result', notice: null, problem: null }) %>
+
+<% if (!published) { %>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-hourglass-split" style="font-size:2.4rem;color:var(--aa-text-soft,#8b8a80);"></i>
+                <h4 class="mt-3">Your result has not been released yet.</h4>
+                <p class="text-muted mb-4">
+                    The assessment has been submitted. Your teacher marks it and an administrator
+                    releases the result before it appears here.
+                </p>
+                <a href="/student/assessments" class="btn btn-primary">Back to assessments</a>
+            </div>
+        </div>
+    </div>
+</div>
+<% } else { %>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <h4 class="mb-1"><%= result.title %></h4>
+                        <div class="text-muted small">
+                            <%= assessmentTypes[result.assessment_type] || result.assessment_type %>
+                            <span class="mx-1">·</span><%= result.subject_name || '—' %>
+                            <span class="mx-1">·</span><%= result.academic_year || '' %> <%= result.academic_term ? '· ' + result.academic_term : '' %>
+                        </div>
+                    </div>
+                    <span class="badge bg-success fs-6">Published</span>
+                </div>
+
+                <div class="row g-3 text-center my-4">
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="text-muted small text-uppercase fw-semibold">Objective</div>
+                            <div class="h4 mb-0"><%= Number(result.objective_score) %></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="text-muted small text-uppercase fw-semibold">Theory</div>
+                            <div class="h4 mb-0"><%= Number(result.theory_score) %></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="text-muted small text-uppercase fw-semibold">Total</div>
+                            <div class="h4 mb-0"><%= Number(result.total_score) %> <span class="text-muted small">/ <%= Number(result.maximum_score) %></span></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="text-muted small text-uppercase fw-semibold">Grade</div>
+                            <div class="h4 mb-0"><%= result.grade || '—' %></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                    <div class="text-muted small">
+                        Percentage: <strong><%= Number(result.percentage) %>%</strong>
+                        <% if (result.remarks) { %>
+                            <span class="mx-2">·</span>Teacher remarks: <%= result.remarks %>
+                        <% } %>
+                    </div>
+                    <a href="/student/results" class="btn btn-sm btn-outline-secondary">All results</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<%- include('cbt-bottom') %>

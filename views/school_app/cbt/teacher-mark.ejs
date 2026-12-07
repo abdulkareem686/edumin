@@ -1,0 +1,99 @@
+<%- include('cbt-top', { pageTitle: 'Mark Theory Answers', notice: message, problem: (typeof error !== 'undefined' ? error : null) }) %>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <h4 class="mb-1"><%= (attempt.firstName || '') + ' ' + (attempt.lastName || '') %></h4>
+                <div class="text-muted small">
+                    <%= attempt.admission_number || '' %>
+                    <span class="mx-1">·</span><%= attempt.className || '—' %>
+                    <span class="mx-1">·</span><%= attempt.title %>
+                </div>
+                <div class="text-muted small">
+                    <%= assessmentTypes[attempt.assessment_type] || attempt.assessment_type %>
+                    <span class="mx-1">·</span>Objective score <%= Number(attempt.objective_score) %>
+                    <span class="mx-1">·</span>Submitted
+                    <%= attempt.submitted_at ? new Date(attempt.submitted_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—' %>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-<%= (resultStatus[attempt.result_status] || {}).badge || 'secondary' %> fs-6">
+                    <%= (resultStatus[attempt.result_status] || {}).label || 'Pending marking' %>
+                </span>
+                <a href="/teacher/assessments/marking" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="post" action="/teacher/assessments/attempt/<%= attempt.id %>/mark">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title mb-3"><i class="bi bi-pen me-2 text-primary"></i>Theory answers</h5>
+
+            <% if (questions.length) { %>
+                <% questions.forEach(function (q) { %>
+                <div class="cbt-question">
+                    <div class="cbt-question__head">
+                        <div class="d-flex gap-2">
+                            <span class="cbt-question__no"><%= q.question_number %></span>
+                            <div class="flex-grow-1">
+                                <div class="cbt-question__text"><%= q.question_text %></div>
+                                <div class="cbt-question__meta mt-1">Maximum <%= Number(q.marks) %> marks</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 ps-4">
+                        <div class="text-muted small fw-semibold mb-1">Student answer</div>
+                        <div class="border rounded p-2 bg-light small" style="white-space:pre-wrap;"><%= q.answer_text || 'No answer was written.' %></div>
+
+                        <% if (q.marking_guide) { %>
+                        <div class="alert alert-light border small mt-2 mb-2">
+                            <strong>Marking guide:</strong> <%= q.marking_guide %>
+                        </div>
+                        <% } %>
+
+                        <div class="row g-2 mt-2">
+                            <div class="col-sm-4 col-lg-3">
+                                <label class="form-label small fw-semibold">Marks awarded</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="number" class="form-control" name="mark_<%= q.id %>"
+                                           min="0" max="<%= Number(q.marks) %>" step="0.5"
+                                           value="<%= q.marks_awarded != null ? Number(q.marks_awarded) : '' %>" required>
+                                    <span class="input-group-text">/ <%= Number(q.marks) %></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-8 col-lg-9">
+                                <label class="form-label small fw-semibold">Feedback (optional)</label>
+                                <input type="text" class="form-control form-control-sm" name="feedback_<%= q.id %>"
+                                       maxlength="2000" value="<%= q.teacher_feedback || '' %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <% }); %>
+            <% } else { %>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    This assessment has no theory questions. Confirm the final marking to
+                    scale the objective score and record the official result.
+                </div>
+            <% } %>
+        </div>
+
+        <div class="card-body border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="small text-muted">
+                Objective score: <strong><%= Number(attempt.objective_score) %></strong>.
+                All theory questions must be marked before the result is finalised.
+            </div>
+            <button type="submit" class="btn btn-success"
+                    onclick="return confirm('Save this marking and finalise the result?');">
+                <i class="bi bi-check2-circle me-1"></i>Save marking
+            </button>
+        </div>
+    </div>
+</form>
+
+<%- include('cbt-bottom') %>

@@ -1,0 +1,54 @@
+<%- include('cbt-top', { pageTitle: 'My Results', notice: null, problem: null }) %>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Published results</h5>
+
+        <% if (results.length) { %>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Assessment</th>
+                        <th>Subject</th>
+                        <th>Period</th>
+                        <th class="text-center">Total</th>
+                        <th class="text-center">%</th>
+                        <th class="text-center">Grade</th>
+                        <th>Remark</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% results.forEach(function (r) { %>
+                    <tr>
+                        <td>
+                            <div class="fw-semibold"><%= r.title %></div>
+                            <div class="text-muted small"><%= assessmentTypes[r.assessment_type] || r.assessment_type %></div>
+                        </td>
+                        <td class="small"><%= r.subject_name || '—' %></td>
+                        <td class="small text-muted">
+                            <%= r.academic_year || '—' %><br><%= r.academic_term || '' %>
+                        </td>
+                        <td class="text-center fw-semibold"><%= Number(r.total_score) %> / <%= Number(r.maximum_score) %></td>
+                        <td class="text-center"><%= Number(r.percentage) %>%</td>
+                        <td class="text-center"><span class="badge bg-primary"><%= r.grade || '—' %></span></td>
+                        <td class="small text-muted"><%= r.remarks || '—' %></td>
+                        <td class="text-end">
+                            <a href="/student/attempts/<%= r.attempt_id %>/result" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+        <div class="cbt-empty">
+            <i class="bi bi-clipboard-x"></i>
+            No results have been released to you yet.
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('cbt-bottom') %>

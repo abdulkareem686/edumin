@@ -1,0 +1,132 @@
+<%- include('cbt-top', { pageTitle: 'Result Approval &amp; Publication', notice: message, problem: null }) %>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a href="/admin/results?status=awaiting" class="btn btn-sm <%= statusFilter === 'awaiting' ? 'btn-primary' : 'btn-outline-secondary' %>">
+                Awaiting approval
+            </a>
+            <a href="/admin/results?status=pending_marking" class="btn btn-sm <%= statusFilter === 'pending_marking' ? 'btn-primary' : 'btn-outline-secondary' %>">Pending marking</a>
+            <a href="/admin/results?status=marked" class="btn btn-sm <%= statusFilter === 'marked' ? 'btn-primary' : 'btn-outline-secondary' %>">Marked</a>
+            <a href="/admin/results?status=review" class="btn btn-sm <%= statusFilter === 'review' ? 'btn-primary' : 'btn-outline-secondary' %>">Under review</a>
+            <a href="/admin/results?status=approved" class="btn btn-sm <%= statusFilter === 'approved' ? 'btn-primary' : 'btn-outline-secondary' %>">Approved</a>
+            <a href="/admin/results?status=published" class="btn btn-sm <%= statusFilter === 'published' ? 'btn-primary' : 'btn-outline-secondary' %>">Published</a>
+            <a href="/admin/results?status=all" class="btn btn-sm <%= statusFilter === 'all' ? 'btn-primary' : 'btn-outline-secondary' %>">All</a>
+        </div>
+
+        <form method="get" action="/admin/results" class="row g-2 align-items-end">
+            <input type="hidden" name="status" value="<%= statusFilter %>">
+            <div class="col-md-8">
+                <label class="form-label small fw-semibold">Search student or assessment</label>
+                <input type="search" name="q" class="form-control" value="<%= search %>" placeholder="Name, admission number or assessment">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Search</button>
+                <a href="/admin/results?status=<%= statusFilter %>" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Results <span class="text-muted fw-normal small">(<%= total %>)</span></h5>
+
+        <% if (results.length) { %>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Assessment</th>
+                        <th class="text-center">Objective</th>
+                        <th class="text-center">Theory</th>
+                        <th class="text-center">Total</th>
+                        <th class="text-center">%</th>
+                        <th class="text-center">Grade</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% results.forEach(function (r) { %>
+                    <tr>
+                        <td>
+                            <div class="fw-semibold"><%= (r.firstName || '') + ' ' + (r.lastName || '') %></div>
+                            <div class="text-muted small"><%= r.admission_number || '' %></div>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold"><%= r.title %></div>
+                            <div class="text-muted" style="font-size:.72rem;">
+                                <%= assessmentTypes[r.assessment_type] || r.assessment_type %>
+                                · <%= r.className || '—' %> · <%= r.subject_name || '—' %>
+                            </div>
+                        </td>
+                        <td class="text-center"><%= Number(r.objective_score) %></td>
+                        <td class="text-center"><%= Number(r.theory_score) %></td>
+                        <td class="text-center fw-semibold"><%= Number(r.total_score) %> / <%= Number(r.maximum_score) %></td>
+                        <td class="text-center"><%= Number(r.percentage) %>%</td>
+                        <td class="text-center"><span class="badge bg-secondary"><%= r.grade || '—' %></span></td>
+                        <td class="text-center">
+                            <span class="badge bg-<%= (resultStatus[r.status] || {}).badge || 'secondary' %>">
+                                <%= (resultStatus[r.status] || {}).label || r.status %>
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <% if (r.status === 'marked' || r.status === 'review') { %>
+                                <form method="post" action="/admin/assessment-results/<%= r.id %>/approve" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check2-circle"></i></button>
+                                </form>
+                            <% } %>
+                            <% if (r.status === 'marked') { %>
+                                <form method="post" action="/admin/assessment-results/<%= r.id %>/review" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="Return for review"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                </form>
+                            <% } %>
+                            <% if (r.status === 'approved') { %>
+                                <form method="post" action="/admin/assessment-results/<%= r.id %>/publish" class="d-inline"
+                                      onsubmit="return confirm('Publish this result to the student?');">
+                                    <button type="submit" class="btn btn-sm btn-primary" title="Publish"><i class="bi bi-send-check"></i></button>
+                                </form>
+                            <% } %>
+                            <% if (r.status === 'pending_marking') { %>
+                                <span class="text-muted small">Awaiting marking</span>
+                            <% } %>
+                            <% if (r.status === 'published') { %>
+                                <span class="text-success small"><i class="bi bi-check2-all me-1"></i>Live</span>
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+
+        <% if (pages > 1) { %>
+        <nav class="mt-3" aria-label="Result pages">
+            <ul class="pagination pagination-sm mb-0 justify-content-center">
+                <li class="page-item <%= page <= 1 ? 'disabled' : '' %>">
+                    <a class="page-link" href="?page=<%= page - 1 %>&q=<%= encodeURIComponent(search) %>&status=<%= statusFilter %>">Previous</a>
+                </li>
+                <% for (var p = 1; p <= pages; p++) { %>
+                    <li class="page-item <%= p === page ? 'active' : '' %>">
+                        <a class="page-link" href="?page=<%= p %>&q=<%= encodeURIComponent(search) %>&status=<%= statusFilter %>"><%= p %></a>
+                    </li>
+                <% } %>
+                <li class="page-item <%= page >= pages ? 'disabled' : '' %>">
+                    <a class="page-link" href="?page=<%= page + 1 %>&q=<%= encodeURIComponent(search) %>&status=<%= statusFilter %>">Next</a>
+                </li>
+            </ul>
+        </nav>
+        <% } %>
+
+        <% } else { %>
+        <div class="cbt-empty">
+            <i class="bi bi-inbox"></i>
+            No results in this state. Marked results appear here for approval.
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('cbt-bottom') %>

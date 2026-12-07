@@ -1,0 +1,88 @@
+<%- include('cbt-top', { pageTitle: 'Student Submissions', notice: null, problem: null }) %>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <h4 class="mb-1"><%= assessment.title %></h4>
+                <div class="text-muted small">
+                    <%= className %> · <%= assessmentTypes[assessment.assessment_type] || assessment.assessment_type %>
+                    <span class="mx-1">·</span>Class size <%= classSize %>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/teacher/assessments/<%= assessment.id %>/results" class="btn btn-sm btn-outline-primary">Results</a>
+                <a href="/teacher/assessments" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Attempts <span class="text-muted fw-normal small">(<%= attempts.length %> of <%= classSize %> students)</span></h5>
+
+        <% if (attempts.length) { %>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th class="text-center">Attempt</th>
+                        <th>Started</th>
+                        <th>Submitted</th>
+                        <th class="text-center">Objective</th>
+                        <th class="text-center">Total</th>
+                        <th class="text-center">Result</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% attempts.forEach(function (a) { %>
+                    <tr>
+                        <td>
+                            <div class="fw-semibold"><%= (a.firstName || '') + ' ' + (a.lastName || '') %></div>
+                            <div class="text-muted small"><%= a.admission_number || '' %></div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-<%= (attemptStatus[a.status] || {}).badge || 'secondary' %>">
+                                <%= (attemptStatus[a.status] || {}).label || a.status %>
+                            </span>
+                        </td>
+                        <td class="small text-muted">
+                            <%= a.started_at ? new Date(a.started_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—' %>
+                        </td>
+                        <td class="small text-muted">
+                            <%= a.submitted_at ? new Date(a.submitted_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—' %>
+                        </td>
+                        <td class="text-center"><%= Number(a.objective_score) %></td>
+                        <td class="text-center"><%= Number(a.total_score) %></td>
+                        <td class="text-center">
+                            <span class="badge bg-<%= (resultStatus[a.result_status] || {}).badge || 'secondary' %>">
+                                <%= (resultStatus[a.result_status] || {}).label || '—' %>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <% if (['submitted', 'marked'].indexOf(a.status) !== -1) { %>
+                            <a href="/teacher/assessments/attempt/<%= a.id %>/mark" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pen me-1"></i>Mark
+                            </a>
+                            <% } else { %>
+                            <span class="text-muted small">—</span>
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+        <div class="cbt-empty">
+            <i class="bi bi-people"></i>
+            No student has started this assessment yet.
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('cbt-bottom') %>

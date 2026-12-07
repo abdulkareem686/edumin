@@ -1,0 +1,33 @@
+<%
+    var cbtRole = (typeof role !== 'undefined' && role) || 'admin';
+    var links = [];
+
+    if (cbtRole === 'admin') {
+        links = [
+            { key: 'overview', href: '/cbt-admin-dashboard', label: 'Overview', icon: 'bi-speedometer2' },
+            { key: 'assessments', href: '/admin/assessments', label: 'All Assessments', icon: 'bi-journal-text' },
+            { key: 'results', href: '/admin/results', label: 'Result Approval', icon: 'bi-patch-check' },
+            { key: 'settings', href: '/cbt-system-settings', label: 'Score Settings', icon: 'bi-sliders' }
+        ];
+    } else if (cbtRole === 'teacher') {
+        links = [
+            { key: 'assessments', href: '/teacher/assessments', label: 'My Assessments', icon: 'bi-journal-text' },
+            { key: 'create', href: '/teacher/assessments/create', label: 'Create Assessment', icon: 'bi-plus-circle' },
+            { key: 'marking', href: '/teacher/assessments/marking', label: 'Pending Marking', icon: 'bi-pen' }
+        ];
+    } else if (cbtRole === 'student') {
+        links = [
+            { key: 'assessments', href: '/student/assessments', label: 'Available Assessments', icon: 'bi-laptop' },
+            { key: 'results', href: '/student/results', label: 'My Results', icon: 'bi-clipboard-check' }
+        ];
+    }
+%>
+<% if (links.length) { %>
+<div class="cbt-nav" role="navigation" aria-label="CBT sections">
+    <% links.forEach(function (link) { %>
+        <a href="<%= link.href %>" class="<%= activeCbt === link.key ? 'is-active' : '' %>">
+            <i class="bi <%= link.icon %>"></i><%= link.label %>
+        </a>
+    <% }); %>
+</div>
+<% } %>

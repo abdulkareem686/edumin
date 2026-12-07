@@ -1,0 +1,124 @@
+<%- include('cbt-top', { pageTitle: 'CBT Overview', notice: null, problem: null }) %>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="cbt-kpi">
+            <span class="cbt-kpi__icon"><i class="bi bi-journal-text"></i></span>
+            <div>
+                <div class="cbt-kpi__label">Assessments</div>
+                <div class="cbt-kpi__value"><%= stats.assessments %></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="cbt-kpi">
+            <span class="cbt-kpi__icon"><i class="bi bi-hourglass-split"></i></span>
+            <div>
+                <div class="cbt-kpi__label">Pending marking</div>
+                <div class="cbt-kpi__value"><%= stats.pendingMarking %></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="cbt-kpi">
+            <span class="cbt-kpi__icon"><i class="bi bi-patch-question"></i></span>
+            <div>
+                <div class="cbt-kpi__label">Awaiting approval</div>
+                <div class="cbt-kpi__value"><%= stats.awaitingApproval %></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="cbt-kpi">
+            <span class="cbt-kpi__icon"><i class="bi bi-patch-check"></i></span>
+            <div>
+                <div class="cbt-kpi__label">Published results</div>
+                <div class="cbt-kpi__value"><%= stats.published %></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row text-center g-3">
+            <div class="col-6 col-md-3">
+                <div class="text-muted small text-uppercase fw-semibold">Students</div>
+                <div class="h4 mb-0"><%= stats.students %></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted small text-uppercase fw-semibold">Teachers</div>
+                <div class="h4 mb-0"><%= stats.teachers %></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted small text-uppercase fw-semibold">Classes</div>
+                <div class="h4 mb-0"><%= stats.classes %></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted small text-uppercase fw-semibold">Subjects</div>
+                <div class="h4 mb-0"><%= stats.subjects %></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h5 class="card-title mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Recent assessments</h5>
+            <div class="d-flex gap-2">
+                <a href="/admin/assessments" class="btn btn-sm btn-outline-primary">All assessments</a>
+                <a href="/admin/results" class="btn btn-sm btn-primary">Result approval</a>
+            </div>
+        </div>
+
+        <% if (recentAssessments && recentAssessments.length) { %>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Assessment</th>
+                        <th>Teacher</th>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th class="text-center">Questions</th>
+                        <th class="text-center">Attempts</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% recentAssessments.forEach(function (a) { %>
+                    <tr>
+                        <td>
+                            <div class="fw-semibold"><%= a.title %></div>
+                            <div class="text-muted small"><%= assessmentTypes[a.assessment_type] || a.assessment_type %></div>
+                        </td>
+                        <td><%= (a.firstName || '') + ' ' + (a.lastName || '') %></td>
+                        <td><%= a.className || '—' %></td>
+                        <td><%= a.subject_name || '—' %></td>
+                        <td class="text-center"><%= a.objective_question_count %> obj / <%= a.theory_question_count %> th</td>
+                        <td class="text-center"><%= a.submitted_count %> / <%= a.attempt_count %></td>
+                        <td class="text-center">
+                            <span class="badge bg-<%= (assessmentStatus[a.status] || {}).badge || 'secondary' %>">
+                                <%= (assessmentStatus[a.status] || {}).label || a.status %>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a href="/admin/assessments/<%= a.id %>" class="btn btn-sm btn-outline-secondary">View</a>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+        <div class="cbt-empty">
+            <i class="bi bi-journal-x"></i>
+            No assessments have been created yet. Teachers create assessments from their CBT menu.
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('cbt-bottom') %>

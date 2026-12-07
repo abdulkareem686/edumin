@@ -1,0 +1,90 @@
+<%- include('cbt-top', { pageTitle: 'Assessment Results', notice: null, problem: null }) %>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <h4 class="mb-1"><%= assessment.title %></h4>
+                <div class="text-muted small">
+                    <%= assessmentTypes[assessment.assessment_type] || assessment.assessment_type %>
+                    <span class="mx-1">·</span>Objective <%= Number(assessment.objective_total_marks) %> marks
+                    · Theory <%= Number(assessment.theory_total_marks) %> marks
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/teacher/assessments/<%= assessment.id %>/submissions" class="btn btn-sm btn-outline-primary">Submissions</a>
+                <a href="/teacher/assessments" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Results <span class="text-muted fw-normal small">(<%= results.length %>)</span></h5>
+
+        <% if (results.length) { %>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th class="text-center">Objective</th>
+                        <th class="text-center">Theory</th>
+                        <th class="text-center">Total</th>
+                        <th class="text-center">%</th>
+                        <th class="text-center">Grade</th>
+                        <th class="text-center">Official record</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% results.forEach(function (r) { %>
+                    <tr>
+                        <td>
+                            <div class="fw-semibold"><%= (r.firstName || '') + ' ' + (r.lastName || '') %></div>
+                            <div class="text-muted small"><%= r.admission_number || '' %></div>
+                        </td>
+                        <td class="text-center"><%= Number(r.objective_score) %></td>
+                        <td class="text-center"><%= Number(r.theory_score) %></td>
+                        <td class="text-center fw-semibold"><%= Number(r.total_score) %> / <%= Number(r.maximum_score) %></td>
+                        <td class="text-center"><%= Number(r.percentage) %>%</td>
+                        <td class="text-center"><span class="badge bg-secondary"><%= r.grade || '—' %></span></td>
+                        <td class="text-center small">
+                            <% if (r.official_row_id) { %>
+                                Test <%= Number(r.official_test_score || 0) %> · Exam <%= Number(r.official_exam_score || 0) %>
+                                <div class="text-muted">Total <%= Number(r.official_total_score || 0) %></div>
+                            <% } else { %>
+                                <span class="text-muted">Not written</span>
+                            <% } %>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-<%= (resultStatus[r.status] || {}).badge || 'secondary' %>">
+                                <%= (resultStatus[r.status] || {}).label || r.status %>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <% if (['pending_marking', 'marked', 'review'].indexOf(r.status) !== -1) { %>
+                                <a href="/teacher/assessments/attempt/<%= r.attempt_id %>/mark" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pen me-1"></i>Mark
+                                </a>
+                            <% } else { %>
+                                <span class="text-muted small"><i class="bi bi-lock"></i> Locked</span>
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+        <div class="cbt-empty">
+            <i class="bi bi-clipboard-x"></i>
+            No results yet. They appear after students submit and theory is marked.
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('cbt-bottom') %>

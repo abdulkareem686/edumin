@@ -1,0 +1,273 @@
+<%- include('cbt-top', {
+    pageTitle: assessment.title,
+    notice: null,
+    problem: null,
+    extraStyles: `
+    <style>
+        .exam-shell { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1.25rem; align-items: start; }
+        @media (max-width: 991.98px) { .exam-shell { grid-template-columns: 1fr; } }
+        .exam-side { position: sticky; top: 1rem; }
+        .exam-bar { position: sticky; bottom: 0; z-index: 30; background: var(--aa-surface, #fff);
+            border-top: 1px solid var(--aa-border, #e3e0d6); padding: .75rem 1rem; margin: 0 -1rem -1rem;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+        .exam-save { font-size: .75rem; color: var(--aa-text-muted, #6b6a63); }
+        .exam-save.is-ok { color: var(--aa-success, #3f7a5a); }
+        .exam-save.is-error { color: var(--aa-danger, #a6463b); }
+        .exam-card { scroll-margin-top: 90px; }
+    </style>`
+}) %>
+
+<div id="examConfig" data-attempt-id="<%= attempt.id %>" data-remaining="<%= remaining %>" hidden></div>
+
+<div class="exam-shell">
+    <div>
+        <div class="card mb-3">
+            <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="fw-semibold"><%= assessment.subject_name || 'Assessment' %></div>
+                    <div class="text-muted small">
+                        <%= Number(assessment.duration_minutes) %> minutes
+                        <span class="mx-1">·</span><%= questions.length %> questions
+                    </div>
+                </div>
+                <div class="cbt-timer" id="examTimer" aria-live="polite">
+                    <i class="bi bi-stopwatch"></i><span id="timerText">--:--</span>
+                </div>
+            </div>
+        </div>
+
+        <form id="examForm" class="cbt-paper" onsubmit="return false;">
+            <% questions.forEach(function (q, index) { %>
+            <div class="cbt-question exam-card" id="qcard-<%= q.id %>" data-qid="<%= q.id %>" data-index="<%= index %>">
+                <div class="cbt-question__head">
+                    <div class="d-flex gap-2">
+                        <span class="cbt-question__no"><%= q.question_number %></span>
+                        <div>
+                            <div class="cbt-question__text"><%= q.question_text %></div>
+                            <div class="cbt-question__meta mt-1">
+                                <%= q.question_type === 'theory' ? 'Theory' : 'Objective' %>
+                                <span class="mx-1">·</span><%= Number(q.marks) %> mark<%= Number(q.marks) === 1 ? '' : 's' %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 ps-4">
+                    <% if (q.question_type === 'objective') { %>
+                        <% q.options.forEach(function (o) { %>
+                        <label class="cbt-option" data-option="<%= o.id %>">
+                            <input class="form-check-input" type="radio" name="q_<%= q.id %>" value="<%= o.id %>"
+                                   <%= answerMap[q.id] && String(answerMap[q.id].selected_option_id) === String(o.id) ? 'checked' : '' %>>
+                            <span class="cbt-option__letter"><%= o.label %>.</span>
+                            <span><%= o.text %></span>
+                        </label>
+                        <% }); %>
+                    <% } else { %>
+                        <label class="form-label small fw-semibold">Your answer</label>
+                        <textarea class="form-control" rows="5" data-theory="<%= q.id %>"
+                                  placeholder="Write your answer here…"><%= answerMap[q.id] && answerMap[q.id].answer_text ? answerMap[q.id].answer_text : '' %></textarea>
+                        <div class="form-text">This answer is marked by your teacher after submission.</div>
+                    <% } %>
+                </div>
+            </div>
+            <% }); %>
+        </form>
+
+        <div class="exam-bar">
+            <div class="d-flex align-items-center gap-2">
+                <span class="exam-save" id="saveState">All answers saved</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-secondary" id="prevBtn"><i class="bi bi-arrow-left me-1"></i>Previous</button>
+                <button type="button" class="btn btn-outline-primary" id="nextBtn">Next<i class="bi bi-arrow-right ms-1"></i></button>
+                <button type="button" class="btn btn-success" id="submitBtn"><i class="bi bi-check2-circle me-1"></i>Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="exam-side">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted fw-bold mb-2" style="font-size:.7rem;letter-spacing:.08em;">Question navigator</h6>
+                <div class="cbt-nav-grid" id="questionNav">
+                    <% questions.forEach(function (q, index) { %>
+                        <a href="#qcard-<%= q.id %>" data-nav="<%= q.id %>"><%= q.question_number %></a>
+                    <% }); %>
+                </div>
+                <hr>
+                <div class="small text-muted d-flex flex-column gap-1">
+                    <span><span class="badge bg-success">&nbsp;</span> Answered</span>
+                    <span><span class="badge bg-light text-dark border">&nbsp;</span> Not answered</span>
+                </div>
+                <hr>
+                <div class="progress" style="height:7px;">
+                    <div class="progress-bar bg-success" id="progressBar" style="width:0%"></div>
+                </div>
+                <div class="small text-muted mt-2" id="progressText">0 of <%= questions.length %> answered</div>
+            </div>
+        </div>
+        <div class="alert alert-warning small mt-3 mb-0">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Do not close this page. The assessment submits automatically when the timer ends.
+        </div>
+    </aside>
+</div>
+
+<%- include('cbt-bottom', {
+    extraScripts: `
+    <script>
+    (function () {
+        var cfg = document.getElementById('examConfig');
+        var attemptId = Number(cfg.getAttribute('data-attempt-id'));
+        var remaining = Number(cfg.getAttribute('data-remaining'));
+        var submitting = false;
+        var pendingSaves = 0;
+        var saveTimer = null;
+
+        var timerEl = document.getElementById('examTimer');
+        var timerText = document.getElementById('timerText');
+        var saveState = document.getElementById('saveState');
+        var progressBar = document.getElementById('progressBar');
+        var progressText = document.getElementById('progressText');
+
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+        function renderTimer() {
+            var m = Math.floor(remaining / 60);
+            var s = remaining % 60;
+            timerText.textContent = pad(m) + ':' + pad(s);
+            timerEl.classList.toggle('is-critical', remaining <= 60);
+        }
+        function tick() {
+            if (submitting) return;
+            if (remaining <= 0) { submitExam(true); return; }
+            remaining -= 1;
+            renderTimer();
+        }
+        renderTimer();
+        setInterval(tick, 1000);
+
+        function setSaveState(text, cls) {
+            saveState.textContent = text;
+            saveState.className = 'exam-save ' + (cls || '');
+        }
+
+        function refreshProgress() {
+            var total = document.querySelectorAll('.exam-card').length;
+            var answered = 0;
+            document.querySelectorAll('.exam-card').forEach(function (card) {
+                var qid = card.getAttribute('data-qid');
+                var done = false;
+                var radio = card.querySelector('input[type=radio]:checked');
+                var area = card.querySelector('textarea');
+                if (radio) done = true;
+                if (area && area.value.trim() !== '') done = true;
+                if (done) answered++;
+                var nav = document.querySelector('[data-nav="' + qid + '"]');
+                if (nav) nav.classList.toggle('is-answered', done);
+            });
+            var pct = total ? Math.round(answered * 100 / total) : 0;
+            if (progressBar) progressBar.style.width = pct + '%';
+            if (progressText) progressText.textContent = answered + ' of ' + total + ' answered';
+        }
+
+        function save(qid, payload) {
+            pendingSaves++;
+            setSaveState('Saving…', '');
+            return fetch('/student/attempts/' + attemptId + '/answer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(Object.assign({ questionId: qid }, payload))
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (!data.success) throw new Error(data.error || 'Could not save the answer.');
+                setSaveState('All answers saved', 'is-ok');
+            }).catch(function (err) {
+                setSaveState(err.message, 'is-error');
+            }).finally(function () {
+                pendingSaves--;
+                refreshProgress();
+            });
+        }
+
+        document.querySelectorAll('.cbt-question input[type=radio]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                var card = radio.closest('.exam-card');
+                card.querySelectorAll('.cbt-option').forEach(function (opt) {
+                    opt.classList.toggle('is-selected', opt.getAttribute('data-option') === radio.value);
+                });
+                save(card.getAttribute('data-qid'), { selectedOptionId: radio.value });
+                refreshProgress();
+            });
+        });
+
+        document.querySelectorAll('textarea[data-theory]').forEach(function (area) {
+            area.addEventListener('input', function () {
+                clearTimeout(saveTimer);
+                setSaveState('Unsaved changes…', '');
+                saveTimer = setTimeout(function () {
+                    save(area.getAttribute('data-theory'), { answerText: area.value });
+                }, 700);
+            });
+        });
+
+        // Keep the selected option highlighted on load.
+        document.querySelectorAll('.exam-card input[type=radio]:checked').forEach(function (radio) {
+            var card = radio.closest('.exam-card');
+            card.querySelectorAll('.cbt-option').forEach(function (opt) {
+                opt.classList.toggle('is-selected', opt.getAttribute('data-option') === radio.value);
+            });
+        });
+
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.exam-card'));
+        var current = 0;
+
+        function focusCard(index) {
+            if (!cards.length) return;
+            current = Math.max(0, Math.min(cards.length - 1, index));
+            cards[current].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.querySelectorAll('[data-nav]').forEach(function (nav) {
+                nav.classList.toggle('is-current', nav.getAttribute('data-nav') === cards[current].getAttribute('data-qid'));
+            });
+        }
+
+        document.getElementById('prevBtn').addEventListener('click', function () { focusCard(current - 1); });
+        document.getElementById('nextBtn').addEventListener('click', function () { focusCard(current + 1); });
+        document.querySelectorAll('[data-nav]').forEach(function (nav, i) {
+            nav.addEventListener('click', function (e) { e.preventDefault(); focusCard(i); });
+        });
+
+        function submitExam(auto) {
+            if (submitting) return;
+            if (!auto && !confirm('Submit this assessment? You cannot change your answers after submitting.')) return;
+            submitting = true;
+            setSaveState('Submitting…', '');
+            fetch('/student/attempts/' + attemptId + '/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ reason: auto ? 'time_expired' : 'student_submitted' })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (data.success) {
+                    window.location.href = data.redirect || '/student/assessments';
+                } else {
+                    submitting = false;
+                    setSaveState(data.error || 'Submission failed.', 'is-error');
+                    alert(data.error || 'Submission failed. Please try again.');
+                }
+            }).catch(function () {
+                submitting = false;
+                setSaveState('Could not reach the server.', 'is-error');
+            });
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', function () { submitExam(false); });
+
+        window.addEventListener('beforeunload', function (e) {
+            if (submitting) return;
+            e.preventDefault();
+            e.returnValue = '';
+        });
+
+        refreshProgress();
+        focusCard(0);
+    })();
+    </script>`
+}) %>

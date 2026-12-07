@@ -1,0 +1,97 @@
+<%- include('cbt-top', { pageTitle: 'CBT Score Settings', notice: message, problem: null }) %>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <form method="post" action="/cbt-update-settings">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-1"><i class="bi bi-sliders me-2 text-primary"></i>Score configuration</h5>
+                    <p class="text-muted small">
+                        These maxima are used to scale every CBT paper into the official record.
+                        A mid-term test writes <code>test_score</code>; a terminal examination writes
+                        <code>exam_score</code>. The other component is never overwritten.
+                    </p>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Mid-term test maximum</label>
+                            <input type="number" min="0" max="200" name="test_marks" class="form-control"
+                                   value="<%= settings.testMarks %>" required>
+                            <div class="form-text">Applied to every mid-term test result.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Terminal examination maximum</label>
+                            <input type="number" min="0" max="200" name="exam_marks" class="form-control"
+                                   value="<%= settings.examMarks %>" required>
+                            <div class="form-text">Applied to every terminal examination result.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Default test duration (minutes)</label>
+                            <input type="number" min="1" max="600" name="test_duration" class="form-control"
+                                   value="<%= settings.testDuration %>" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Default examination duration (minutes)</label>
+                            <input type="number" min="1" max="600" name="exam_duration" class="form-control"
+                                   value="<%= settings.examDuration %>" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Current academic year</label>
+                            <input type="text" name="current_year" class="form-control" maxlength="20"
+                                   value="<%= settings.currentYear || '' %>" placeholder="e.g. 2026/2027">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Current term</label>
+                            <select name="current_term" class="form-select">
+                                <% ['First Term', 'Second Term', 'Third Term'].forEach(function (t) { %>
+                                    <option value="<%= t %>" <%= settings.currentTerm === t ? 'selected' : '' %>><%= t %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border small mt-3 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        A paper worth 30 raw marks becomes a score out of
+                        <strong><%= settings.testMarks %></strong> for a test and out of
+                        <strong><%= settings.examMarks %></strong> for an examination.
+                    </div>
+                </div>
+                <div class="card-body border-top d-flex justify-content-end gap-2">
+                    <a href="/cbt-admin-dashboard" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Save settings</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size:.7rem;letter-spacing:.08em;">How marks flow</h6>
+                <ol class="small text-muted ps-3 mb-0">
+                    <li class="mb-2">A teacher sets objective and theory marks on the paper.</li>
+                    <li class="mb-2">Objective answers are marked on submission; theory is marked by the teacher.</li>
+                    <li class="mb-2">The raw total is scaled to the maximum configured here.</li>
+                    <li class="mb-2">The component (test or exam) is written to <code>student_scores</code>.</li>
+                    <li>An administrator approves and publishes before the student sees the result.</li>
+                </ol>
+            </div>
+        </div>
+
+        <% if (school) { %>
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted fw-bold mb-2" style="font-size:.7rem;letter-spacing:.08em;">School</h6>
+                <div class="fw-semibold"><%= school.name %></div>
+                <div class="text-muted small"><%= school.email || '' %></div>
+                <div class="text-muted small"><%= school.phone || '' %></div>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('cbt-bottom') %>

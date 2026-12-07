@@ -1,0 +1,218 @@
+<%- include('cbt-top', { pageTitle: 'Assessment Questions', notice: message, problem: (typeof error !== 'undefined' ? error : null) }) %>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <h4 class="mb-1"><%= assessment.title %></h4>
+                <div class="text-muted small">
+                    <%= assessmentTypes[assessment.assessment_type] || assessment.assessment_type %>
+                    <span class="mx-1">·</span><%= assessment.duration_minutes %> minutes
+                    <span class="mx-1">·</span>Objective <%= Number(assessment.objective_total_marks) %> marks
+                    · Theory <%= Number(assessment.theory_total_marks) %> marks
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-<%= (assessmentStatus[assessment.status] || {}).badge || 'secondary' %> fs-6">
+                    <%= (assessmentStatus[assessment.status] || {}).label || assessment.status %>
+                </span>
+                <a href="/teacher/assessments" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Objective questions</span>
+                    <strong><%= objectiveCount %> / <%= assessment.objective_question_count %></strong>
+                </div>
+                <div class="progress" style="height:7px;">
+                    <div class="progress-bar bg-success" role="progressbar"
+                         style="width: <%= assessment.objective_question_count > 0 ? Math.min(100, Math.round(objectiveCount * 100 / assessment.objective_question_count)) : 0 %>%"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Theory questions</span>
+                    <strong><%= theoryCount %> / <%= assessment.theory_question_count %></strong>
+                </div>
+                <div class="progress" style="height:7px;">
+                    <div class="progress-bar bg-info" role="progressbar"
+                         style="width: <%= assessment.theory_question_count > 0 ? Math.min(100, Math.round(theoryCount * 100 / assessment.theory_question_count)) : 0 %>%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <% if (canEdit) { %>
+            <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addQuestion" aria-expanded="false">
+                <i class="bi bi-plus-circle me-1"></i>Add question
+            </button>
+            <% } else { %>
+            <span class="badge bg-warning text-dark"><i class="bi bi-lock me-1"></i>Students have started — the paper is locked</span>
+            <% } %>
+
+            <% if (canEdit && objectiveCount === Number(assessment.objective_question_count) && theoryCount === Number(assessment.theory_question_count) && (Number(assessment.objective_total_marks) + Number(assessment.theory_total_marks)) > 0) { %>
+            <form method="post" action="/teacher/assessments/<%= assessment.id %>/publish" class="d-inline"
+                  onsubmit="return confirm('Publish this assessment? Students in <%= (assessment.className || 'the class') %> will be able to take it.');">
+                <button type="submit" class="btn btn-success"><i class="bi bi-send me-1"></i>Publish assessment</button>
+            </form>
+            <% } else if (canEdit) { %>
+            <span class="text-muted small align-self-center">Add all configured questions before publishing.</span>
+            <% } %>
+
+            <a href="/teacher/assessments/<%= assessment.id %>/submissions" class="btn btn-outline-secondary ms-auto">
+                <i class="bi bi-people me-1"></i>Submissions
+            </a>
+        </div>
+    </div>
+</div>
+
+<% if (canEdit) { %>
+<div class="collapse mb-4" id="addQuestion">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title mb-3">New question</h5>
+            <form method="post" action="/teacher/assessments/<%= assessment.id %>/questions" id="questionForm">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Question type</label>
+                        <select name="question_type" id="questionType" class="form-select">
+                            <option value="objective">Objective</option>
+                            <option value="theory">Theory</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4" id="objectiveTypeWrap">
+                        <label class="form-label fw-semibold">Objective format</label>
+                        <select name="objective_type" id="objectiveType" class="form-select">
+                            <option value="multiple_choice">Multiple choice</option>
+                            <option value="true_false">True / False</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Marks <span class="text-danger">*</span></label>
+                        <input type="number" name="marks" class="form-control" min="0.5" step="0.5" value="1" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Question text <span class="text-danger">*</span></label>
+                        <textarea name="question_text" rows="2" class="form-control" required></textarea>
+                    </div>
+
+                    <div class="col-12" id="mcOptions">
+                        <label class="form-label fw-semibold">Options — select exactly one correct answer</label>
+                        <% ['A', 'B', 'C', 'D'].forEach(function (letter, i) { %>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text">
+                                <input class="form-check-input mt-0" type="radio" name="correct_index" value="<%= i %>"
+                                       <%= i === 0 ? 'checked' : '' %> aria-label="Correct option <%= letter %>">
+                            </span>
+                            <span class="input-group-text fw-bold"><%= letter %></span>
+                            <input type="text" name="options[<%= i %>]" class="form-control" placeholder="Option <%= letter %>">
+                        </div>
+                        <% }); %>
+                        <div class="form-text">Leave unused option boxes empty. At least two are required.</div>
+                    </div>
+
+                    <div class="col-12 d-none" id="tfAnswer">
+                        <label class="form-label fw-semibold">Correct answer</label>
+                        <select name="correct_answer" class="form-select">
+                            <option value="true">True</option>
+                            <option value="false">False</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12" id="theoryGuide">
+                        <label class="form-label fw-semibold">Marking guide (optional)</label>
+                        <textarea name="marking_guide" rows="2" class="form-control" placeholder="What a full-mark answer should contain"></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Add question</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Question paper <span class="text-muted fw-normal small">(<%= questions.length %> questions)</span></h5>
+
+        <% if (questions.length) { %>
+            <% questions.forEach(function (q) { %>
+            <div class="cbt-question">
+                <div class="cbt-question__head">
+                    <div class="d-flex gap-2">
+                        <span class="cbt-question__no"><%= q.question_number %></span>
+                        <div>
+                            <div class="cbt-question__text"><%= q.question_text %></div>
+                            <div class="cbt-question__meta mt-1">
+                                <%= q.question_type === 'theory' ? 'Theory' : ('Objective · ' + (q.objective_type === 'true_false' ? 'True / False' : 'Multiple choice')) %>
+                                · <%= Number(q.marks) %> mark<%= Number(q.marks) === 1 ? '' : 's' %>
+                            </div>
+                        </div>
+                    </div>
+                    <% if (canEdit) { %>
+                    <form method="post" action="/teacher/assessments/<%= assessment.id %>/questions/<%= q.id %>/delete"
+                          onsubmit="return confirm('Delete question <%= q.question_number %>?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete question"><i class="bi bi-trash"></i></button>
+                    </form>
+                    <% } %>
+                </div>
+
+                <% if (q.options && q.options.length) { %>
+                <div class="mt-2 ps-4">
+                    <% q.options.forEach(function (o) { %>
+                        <div class="small <%= Number(o.is_correct) === 1 ? 'text-success fw-semibold' : 'text-muted' %>">
+                            <strong><%= o.option_label %>.</strong> <%= o.option_text %>
+                            <% if (Number(o.is_correct) === 1) { %><i class="bi bi-check-circle-fill ms-1"></i><% } %>
+                        </div>
+                    <% }); %>
+                </div>
+                <% } %>
+
+                <% if (q.marking_guide) { %>
+                <div class="alert alert-light border small mt-2 mb-0"><strong>Marking guide:</strong> <%= q.marking_guide %></div>
+                <% } %>
+            </div>
+            <% }); %>
+        <% } else { %>
+            <div class="cbt-empty">
+                <i class="bi bi-file-earmark-plus"></i>
+                No questions yet. Add the first question for this paper.
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('cbt-bottom', {
+    extraScripts: `
+    <script>
+    (function () {
+        var type = document.getElementById('questionType');
+        var objWrap = document.getElementById('objectiveTypeWrap');
+        var mc = document.getElementById('mcOptions');
+        var tf = document.getElementById('tfAnswer');
+        var guide = document.getElementById('theoryGuide');
+        var objectiveType = document.getElementById('objectiveType');
+        if (!type) return;
+
+        function refresh() {
+            var isObjective = type.value === 'objective';
+            objWrap.classList.toggle('d-none', !isObjective);
+            guide.classList.toggle('d-none', isObjective);
+            var isMc = isObjective && objectiveType.value === 'multiple_choice';
+            mc.classList.toggle('d-none', !isMc);
+            tf.classList.toggle('d-none', !(isObjective && objectiveType.value === 'true_false'));
+        }
+        type.addEventListener('change', refresh);
+        objectiveType.addEventListener('change', refresh);
+        refresh();
+    })();
+    </script>`
+}) %>

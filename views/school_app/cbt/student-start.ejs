@@ -1,0 +1,66 @@
+<%- include('cbt-top', { pageTitle: 'Assessment Instructions', notice: null, problem: null }) %>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="mb-1"><%= assessment.title %></h4>
+                <div class="text-muted small mb-3">
+                    <%= assessmentTypes[assessment.assessment_type] || assessment.assessment_type %>
+                    <span class="mx-1">·</span><%= assessment.subject_name || '—' %>
+                    <span class="mx-1">·</span><%= assessment.academic_year || '' %> <%= assessment.academic_term ? '· ' + assessment.academic_term : '' %>
+                </div>
+
+                <div class="row g-3 text-center mb-3">
+                    <div class="col-4">
+                        <div class="border rounded p-2">
+                            <div class="text-muted small text-uppercase fw-semibold">Questions</div>
+                            <div class="h5 mb-0"><%= Number(assessment.objective_question_count) + Number(assessment.theory_question_count) %></div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border rounded p-2">
+                            <div class="text-muted small text-uppercase fw-semibold">Marks</div>
+                            <div class="h5 mb-0"><%= Number(assessment.objective_total_marks) + Number(assessment.theory_total_marks) %></div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border rounded p-2">
+                            <div class="text-muted small text-uppercase fw-semibold">Duration</div>
+                            <div class="h5 mb-0"><%= assessment.duration_minutes %> min</div>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (assessment.instructions) { %>
+                <div class="alert alert-light border">
+                    <div class="fw-semibold small mb-1">Instructions</div>
+                    <div class="small"><%= assessment.instructions %></div>
+                </div>
+                <% } %>
+
+                <div class="alert alert-info small">
+                    <div class="fw-semibold mb-1">Before you begin</div>
+                    <ul class="mb-0 ps-3">
+                        <li>The timer starts as soon as you start and cannot be paused.</li>
+                        <li>Answers are saved automatically as you go.</li>
+                        <li>You can move between questions and change answers before submitting.</li>
+                        <li>When you submit, you will see a confirmation only — your score is released after marking.</li>
+                        <li>You may attempt this assessment once.</li>
+                    </ul>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <a href="/student/assessments" class="btn btn-outline-secondary">Cancel</a>
+                    <form method="post" action="/student/assessments/<%= assessment.id %>/start">
+                        <button type="submit" class="btn btn-primary btn-lg" onclick="return confirm('Start the assessment now? The timer begins immediately.');">
+                            <i class="bi bi-play-fill me-1"></i>Start assessment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('cbt-bottom') %>

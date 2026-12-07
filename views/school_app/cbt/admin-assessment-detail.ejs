@@ -1,0 +1,164 @@
+<%- include('cbt-top', { pageTitle: 'Assessment Details', notice: null, problem: null }) %>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <h4 class="mb-1"><%= assessment.title %></h4>
+                        <div class="text-muted small">
+                            <%= assessmentTypes[assessment.assessment_type] || assessment.assessment_type %>
+                            <span class="mx-1">·</span><%= assessment.className || '—' %>
+                            <span class="mx-1">·</span><%= assessment.subject_name || '—' %>
+                        </div>
+                    </div>
+                    <span class="badge bg-<%= (assessmentStatus[assessment.status] || {}).badge || 'secondary' %> fs-6">
+                        <%= (assessmentStatus[assessment.status] || {}).label || assessment.status %>
+                    </span>
+                </div>
+
+                <hr>
+
+                <div class="row small g-3">
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size:.68rem;letter-spacing:.08em;">Teacher</div>
+                        <div><%= (assessment.firstName || '') + ' ' + (assessment.lastName || '') %></div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size:.68rem;letter-spacing:.08em;">Academic period</div>
+                        <div><%= assessment.academic_year || '—' %> · <%= assessment.academic_term || '—' %></div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size:.68rem;letter-spacing:.08em;">Duration</div>
+                        <div><%= assessment.duration_minutes %> minutes</div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size:.68rem;letter-spacing:.08em;">Marks</div>
+                        <div>Objective <%= Number(assessment.objective_total_marks) %> · Theory <%= Number(assessment.theory_total_marks) %></div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size:.68rem;letter-spacing:.08em;">Window</div>
+                        <div class="small">
+                            <% if (assessment.start_datetime || assessment.end_datetime) { %>
+                                <%= assessment.start_datetime ? new Date(assessment.start_datetime).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Open' %>
+                                &rarr;
+                                <%= assessment.end_datetime ? new Date(assessment.end_datetime).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'No close' %>
+                            <% } else { %>
+                                Always available while published
+                            <% } %>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size:.68rem;letter-spacing:.08em;">Questions</div>
+                        <div><%= questions.length %> added · <%= assessment.objective_question_count %> objective / <%= assessment.theory_question_count %> theory configured</div>
+                    </div>
+                </div>
+
+                <% if (assessment.instructions) { %>
+                <div class="alert alert-light border mt-3 mb-0">
+                    <div class="fw-semibold small mb-1">Instructions</div>
+                    <div class="small"><%= assessment.instructions %></div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-list-ol me-2 text-primary"></i>Question paper</h5>
+                <% if (questions.length) { %>
+                    <% questions.forEach(function (q) { %>
+                    <div class="cbt-question">
+                        <div class="cbt-question__head">
+                            <div class="d-flex gap-2">
+                                <span class="cbt-question__no"><%= q.question_number %></span>
+                                <div>
+                                    <div class="cbt-question__text"><%= q.question_text %></div>
+                                    <div class="cbt-question__meta mt-1">
+                                        <%= q.question_type === 'theory' ? 'Theory' : ('Objective · ' + (q.objective_type === 'true_false' ? 'True / False' : 'Multiple choice')) %>
+                                        · <%= Number(q.marks) %> mark<%= Number(q.marks) === 1 ? '' : 's' %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <% if (q.options && q.options.length) { %>
+                        <div class="mt-2 ps-4">
+                            <% q.options.forEach(function (o) { %>
+                                <div class="small <%= Number(o.is_correct) === 1 ? 'text-success fw-semibold' : 'text-muted' %>">
+                                    <strong><%= o.option_label %>.</strong> <%= o.option_text %>
+                                    <% if (Number(o.is_correct) === 1) { %><i class="bi bi-check-circle-fill ms-1"></i><% } %>
+                                </div>
+                            <% }); %>
+                        </div>
+                        <% } %>
+                        <% if (q.marking_guide) { %>
+                        <div class="alert alert-light border small mt-2 mb-0"><strong>Marking guide:</strong> <%= q.marking_guide %></div>
+                        <% } %>
+                    </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="cbt-empty"><i class="bi bi-file-earmark-x"></i>No questions have been added yet.</div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-people me-2 text-primary"></i>Attempts</h5>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Started</span><strong><%= attempts.length %></strong>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Submitted</span>
+                    <strong><%= attempts.filter(function (x) { return ['submitted','marked','reviewed'].indexOf(x.status) !== -1; }).length %></strong>
+                </div>
+                <div class="d-flex justify-content-between small mb-3">
+                    <span class="text-muted">Pending marking</span>
+                    <strong><%= attempts.filter(function (x) { return x.status === 'submitted'; }).length %></strong>
+                </div>
+
+                <% if (['draft', 'scheduled', 'published'].indexOf(assessment.status) !== -1) { %>
+                <form method="post" action="/admin/assessments/<%= assessment.id %>/cancel"
+                      onsubmit="return confirm('Cancel this assessment? Students will no longer be able to take it.');">
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-x-circle me-1"></i>Cancel assessment
+                    </button>
+                </form>
+                <% } %>
+                <a href="/admin/results?q=<%= encodeURIComponent(assessment.title) %>" class="btn btn-outline-primary w-100 mt-2">
+                    <i class="bi bi-patch-check me-1"></i>Review its results
+                </a>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Student attempts</h5>
+                <% if (attempts.length) { %>
+                    <div class="list-group list-group-flush">
+                        <% attempts.slice(0, 20).forEach(function (x) { %>
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-semibold small"><%= (x.firstName || '') + ' ' + (x.lastName || '') %></div>
+                                    <div class="text-muted" style="font-size:.72rem;"><%= x.admission_number || '' %></div>
+                                </div>
+                                <span class="badge bg-<%= (resultStatus[x.result_status] || {}).badge || 'secondary' %>">
+                                    <%= (resultStatus[x.result_status] || {}).label || x.status %>
+                                </span>
+                            </div>
+                        </div>
+                        <% }); %>
+                    </div>
+                <% } else { %>
+                    <p class="text-muted small mb-0">No student has started this assessment yet.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('cbt-bottom') %>

@@ -1,0 +1,287 @@
+<%- include('cbt-top', { pageTitle: 'Create Assessment', notice: null, problem: (typeof error !== 'undefined' ? error : null) }) %>
+
+<form method="post" action="/teacher/assessments" class="row g-3" id="assessmentForm">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-journal-plus me-2 text-primary"></i>Assessment details</h5>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Title</label>
+                        <input type="text" name="title" id="titleInput" class="form-control" maxlength="255"
+                               value="<%= form.title || '' %>" placeholder="Generated from the selections below">
+                        <div class="form-text">
+                            Built from the term, assessment type, class, subject and session.
+                            You can edit it if you prefer a different wording.
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Academic year <span class="text-danger">*</span></label>
+                        <select name="academic_year_id" class="form-select" required>
+                            <option value="">Select year</option>
+                            <% years.forEach(function (y) { %>
+                                <option value="<%= y.id %>" data-name="<%= y.year_name %>" <%= String(form.academic_year_id) === String(y.id) ? 'selected' : '' %>>
+                                    <%= y.year_name %><%= y.is_current ? ' (current)' : '' %>
+                                </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Academic term <span class="text-danger">*</span></label>
+                        <select name="academic_term_id" class="form-select" required>
+                            <option value="">Select term</option>
+                            <% terms.forEach(function (t) { %>
+                                <option value="<%= t.id %>" data-name="<%= t.term_name %>" <%= String(form.academic_term_id) === String(t.id) ? 'selected' : '' %>>
+                                    <%= t.term_name %> — <%= t.year_name %><%= t.is_current ? ' (current)' : '' %>
+                                </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Class <span class="text-danger">*</span></label>
+                        <select name="class_id" id="classSelect" class="form-select" required>
+                            <option value="">Select class</option>
+                            <% classes.forEach(function (c) { %>
+                                <option value="<%= c.id %>" data-name="<%= c.className %>" <%= String(form.class_id) === String(c.id) ? 'selected' : '' %>>
+                                    <%= c.className %><%= c.level ? ' (' + c.level + ')' : '' %>
+                                </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                        <select name="subject_id" id="subjectSelect" class="form-select" required>
+                            <option value="">Select subject</option>
+                            <% subjects.forEach(function (s) { %>
+                                <option value="<%= s.id %>" data-name="<%= s.name %>" <%= String(form.subject_id) === String(s.id) ? 'selected' : '' %>>
+                                    <%= s.name %><%= s.subject_code ? ' (' + s.subject_code + ')' : '' %>
+                                </option>
+                            <% }); %>
+                        </select>
+                        <div class="form-text">The list narrows to the subjects this class actually takes.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Assessment type <span class="text-danger">*</span></label>
+                        <select name="assessment_type" class="form-select" required>
+                            <option value="">Select type</option>
+                            <% Object.keys(assessmentTypes).forEach(function (key) { %>
+                                <option value="<%= key %>" data-name="<%= assessmentTypes[key] %>" <%= form.assessment_type === key ? 'selected' : '' %>><%= assessmentTypes[key] %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Duration (minutes) <span class="text-danger">*</span></label>
+                        <input type="number" min="1" max="600" name="duration_minutes" class="form-control" required
+                               value="<%= form.duration_minutes || settings.testDuration || 60 %>">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Paper configuration</h5>
+                <p class="text-muted small">
+                    Enter how many questions the paper will contain and the marks each section is worth.
+                    You will add the actual questions on the next screen.
+                </p>
+
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Objective questions</label>
+                        <input type="number" min="0" max="200" name="objective_question_count" id="objectiveCount"
+                               class="form-control" value="<%= form.objective_question_count != null ? form.objective_question_count : 0 %>">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Objective marks</label>
+                        <input type="number" min="0" step="0.5" name="objective_total_marks"
+                               class="form-control" value="<%= form.objective_total_marks != null ? form.objective_total_marks : (settings.testMarks || 40) %>">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Theory questions</label>
+                        <input type="number" min="0" max="200" name="theory_question_count" id="theoryCount"
+                               class="form-control" value="<%= form.theory_question_count != null ? form.theory_question_count : 0 %>">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Theory marks</label>
+                        <input type="number" min="0" step="0.5" name="theory_total_marks"
+                               class="form-control" value="<%= form.theory_total_marks != null ? form.theory_total_marks : 0 %>">
+                    </div>
+                </div>
+
+                <div class="alert alert-light border mt-3 mb-0 small" id="configHint">
+                    Total questions: <strong id="totalQuestions">0</strong>.
+                    The assessment cannot be published until exactly this many questions are added.
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-calendar-range me-2 text-primary"></i>Availability</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Opens at (date and time) <span class="text-danger">*</span></label>
+                        <input type="datetime-local" name="start_datetime" class="form-control" required
+                               value="<%= form.start_datetime || '' %>">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Closes at (date and time) <span class="text-danger">*</span></label>
+                        <input type="datetime-local" name="end_datetime" class="form-control" required
+                               value="<%= form.end_datetime || '' %>">
+                    </div>
+                    <div class="col-12">
+                        <div class="form-text">
+                            Both the date and the time are required. Once the closing time passes, the
+                            assessment disappears from the student list automatically.
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Instructions for students</label>
+                        <textarea name="instructions" rows="4" class="form-control" maxlength="5000"
+                                  placeholder="Read all questions carefully. Answers save automatically."><%= form.instructions || '' %></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="shuffle_questions" value="1" id="shuffleQuestions"
+                                   <%= form.shuffle_questions ? 'checked' : '' %>>
+                            <label class="form-check-label" for="shuffleQuestions">Shuffle question order per student</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="shuffle_options" value="1" id="shuffleOptions"
+                                   <%= form.shuffle_options ? 'checked' : '' %>>
+                            <label class="form-check-label" for="shuffleOptions">Shuffle answer options</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">How this works</h5>
+                <ol class="small text-muted ps-3 mb-3">
+                    <li class="mb-2">Save the assessment as a draft.</li>
+                    <li class="mb-2">Add exactly the number of objective and theory questions you configured.</li>
+                    <li class="mb-2">Publish it — students in the class can then take it.</li>
+                    <li class="mb-2">Mark theory answers once students submit.</li>
+                    <li>An administrator approves and publishes the results.</li>
+                </ol>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check2-circle me-1"></i>Save draft &amp; add questions
+                    </button>
+                    <a href="/teacher/assessments" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="mb-2">Score settings</h6>
+                <p class="small text-muted mb-0">
+                    Test maximum: <strong><%= settings.testMarks %></strong> marks ·
+                    Examination maximum: <strong><%= settings.examMarks %></strong> marks.
+                    Final scores are scaled to these values.
+                </p>
+            </div>
+        </div>
+    </div>
+</form>
+
+<%- include('cbt-bottom', {
+    extraScripts: `
+    <script>
+    (function () {
+        var classSelect = document.getElementById('classSelect');
+        var subjectSelect = document.getElementById('subjectSelect');
+        var titleInput = document.getElementById('titleInput');
+        var yearSelect = document.querySelector('select[name="academic_year_id"]');
+        var termSelect = document.querySelector('select[name="academic_term_id"]');
+        var typeSelect = document.querySelector('select[name="assessment_type"]');
+
+        var initial = subjectSelect ? Array.prototype.slice.call(subjectSelect.options) : [];
+        // A title typed by the user (or kept from a validation error) is never
+        // overwritten by the generator.
+        var titleEdited = !!(titleInput && titleInput.value.trim());
+
+        function optionName(select) {
+            if (!select || !select.value) return '';
+            var option = select.options[select.selectedIndex];
+            return option ? (option.getAttribute('data-name') || option.textContent.trim()) : '';
+        }
+
+        function refreshTitle() {
+            if (!titleInput || titleEdited) return;
+            var term = optionName(termSelect);
+            var type = optionName(typeSelect);
+            var cls = optionName(classSelect);
+            var subject = optionName(subjectSelect);
+            var year = optionName(yearSelect);
+            if (!term || !type || !cls || !subject || !year) return;
+            titleInput.value = term + ' ' + type + ' \u2014 ' + cls + ' ' + subject + ' (' + year + ')';
+        }
+
+        [yearSelect, termSelect, typeSelect, classSelect, subjectSelect].forEach(function (select) {
+            if (select) select.addEventListener('change', refreshTitle);
+        });
+
+        if (titleInput) {
+            titleInput.addEventListener('input', function () { titleEdited = true; });
+        }
+
+        if (classSelect && subjectSelect) {
+            classSelect.addEventListener('change', function () {
+                var classId = classSelect.value;
+                if (!classId) { return; }
+                subjectSelect.innerHTML = '<option value="">Loading subjects…</option>';
+                fetch('/api/classes/' + encodeURIComponent(classId) + '/subjects', { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (!data || !data.success || !data.subjects || !data.subjects.length) {
+                            restore();
+                            return;
+                        }
+                        subjectSelect.innerHTML = '<option value="">Select subject</option>';
+                        data.subjects.forEach(function (s) {
+                            var opt = document.createElement('option');
+                            opt.value = s.id;
+                            opt.setAttribute('data-name', s.name);
+                            opt.textContent = s.name + (s.subject_code ? ' (' + s.subject_code + ')' : '');
+                            subjectSelect.appendChild(opt);
+                        });
+                        refreshTitle();
+                    })
+                    .catch(restore);
+
+                function restore() {
+                    subjectSelect.innerHTML = '';
+                    initial.forEach(function (o) { subjectSelect.appendChild(o.cloneNode(true)); });
+                    refreshTitle();
+                }
+            });
+        }
+
+        var obj = document.getElementById('objectiveCount');
+        var th = document.getElementById('theoryCount');
+        var total = document.getElementById('totalQuestions');
+        function refresh() {
+            if (total) total.textContent = (Number(obj.value) || 0) + (Number(th.value) || 0);
+        }
+        if (obj && th) { obj.addEventListener('input', refresh); th.addEventListener('input', refresh); refresh(); }
+
+        refreshTitle();
+    })();
+    </script>`
+}) %>
