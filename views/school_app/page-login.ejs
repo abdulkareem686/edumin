@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Sign In | Alhamdulillahi Academy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Sign in to the Alhamdulillahi Academy school management portal.">
+    <link rel="shortcut icon" href="/assets/images/favicon.png">
+
+    <link href="/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="/assets/css/app.min.css" rel="stylesheet" type="text/css" id="light-style" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+    <link href="/assets/css/theme-2027.css" rel="stylesheet" type="text/css">
+
+    <!--
+        The login page owns its layout. It deliberately does not use the generic
+        auth template classes, whose absolutely-positioned brand block overlapped
+        the heading. Everything below is scoped to .lg-*.
+    -->
+    <style>
+        * { box-sizing: border-box; }
+
+        html, body { min-height: 100%; }
+
+        body.lg-body {
+            margin: 0;
+            background: #f6f3ea;
+            color: #232320;
+            font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        .lg-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        /* ---------------------------------------------------------------
+           Form pane
+           --------------------------------------------------------------- */
+        .lg-pane {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(1.5rem, 5vw, 4rem);
+            background: #fbf9f2;
+            border-right: 1px solid #e6e0cf;
+        }
+
+        .lg-wrap {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .lg-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .lg-brand__logo {
+            flex: 0 0 auto;
+            width: 58px;
+            height: 58px;
+            padding: 0;
+            object-fit: cover;
+            background: transparent;
+            border: 1px solid #e2dbc7;
+            border-radius: 15px;
+            box-shadow: 0 6px 16px rgba(41, 46, 30, 0.14);
+        }
+
+        .lg-brand__text { min-width: 0; }
+
+        .lg-brand__name {
+            display: block;
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: clamp(1.35rem, 3.4vw, 1.6rem);
+            font-weight: 600;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            color: #232320;
+        }
+
+        .lg-brand__sub {
+            display: block;
+            margin-top: 0.28rem;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #b08d4f;
+        }
+
+        .lg-motto {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin: 0 0 0.75rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: #b08d4f;
+        }
+
+        .lg-motto::before {
+            content: "";
+            width: 26px;
+            height: 1px;
+            background: #b08d4f;
+        }
+
+        .lg-title {
+            margin: 0 0 0.35rem;
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: clamp(1.6rem, 3vw, 1.95rem);
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            color: #232320;
+        }
+
+        .lg-lead {
+            margin: 0 0 1.5rem;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: #6b6a63;
+        }
+
+        .lg-alert {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            padding: 0.8rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+
+        .lg-alert--error { background: #fbe9e7; color: #8f3a30; border: 1px solid #f0cfc9; }
+        .lg-alert--success { background: #eaf2e6; color: #3f6b3a; border: 1px solid #d3e3cc; }
+
+        .lg-field { margin-bottom: 1rem; }
+
+        .lg-field .form-label {
+            margin-bottom: 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #3c3b35;
+        }
+
+        .lg-field .form-control {
+            min-height: 48px;
+            padding: 0.65rem 0.85rem;
+            font-size: 0.92rem;
+            border-radius: 10px;
+            border: 1px solid #dcd5c3;
+            background: #ffffff;
+            color: #232320;
+        }
+
+        .lg-field .form-control:focus {
+            border-color: #6f8654;
+            box-shadow: 0 0 0 3px rgba(111, 134, 84, 0.16);
+        }
+
+        .lg-password { position: relative; }
+
+        .lg-password .form-control { padding-right: 3rem; }
+
+        .lg-eye {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #77756b;
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+
+        .lg-eye:hover { background: #f1ede1; color: #3c3b35; }
+
+        .lg-hint {
+            margin: 0.5rem 0 0;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #85837a;
+        }
+
+        .lg-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin: 0.35rem 0 1.25rem;
+        }
+
+        .lg-row .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin: 0;
+        }
+
+        .lg-row .form-check-input { margin: 0; }
+        .lg-row .form-check-label { font-size: 0.82rem; color: #5f5d54; }
+
+        .lg-help { font-size: 0.78rem; color: #85837a; }
+
+        .lg-submit {
+            width: 100%;
+            min-height: 48px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .lg-foot {
+            margin-top: 1.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ece6d6;
+            font-size: 0.72rem;
+            line-height: 1.6;
+            color: #8b897f;
+        }
+
+        .lg-foot strong { color: #6b6a60; }
+
+        /* ---------------------------------------------------------------
+           Brand panel (desktop only)
+           --------------------------------------------------------------- */
+        .lg-aside {
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding: clamp(2.5rem, 5vw, 4.5rem);
+            color: #f7f3e6;
+            background:
+                linear-gradient(160deg, rgba(26, 40, 24, 0.72), rgba(17, 26, 16, 0.92)),
+                url("/assets/images/bg-auth.jpg") center / cover no-repeat,
+                #1d2a1b;
+            overflow: hidden;
+        }
+
+        .lg-aside__inner {
+            position: relative;
+            z-index: 1;
+            max-width: 540px;
+        }
+
+        .lg-aside__eyebrow {
+            margin: 0 0 0.9rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #d8b877;
+        }
+
+        .lg-aside__title {
+            margin: 0 0 1rem;
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: clamp(2rem, 3.4vw, 3rem);
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            color: #fdfaf0;
+        }
+
+        .lg-aside__title::after {
+            content: "";
+            display: block;
+            width: 56px;
+            height: 2px;
+            margin-top: 1.1rem;
+            background: #d8b877;
+        }
+
+        .lg-aside__lead {
+            margin: 0 0 1.5rem;
+            font-size: 1rem;
+            line-height: 1.65;
+            color: rgba(250, 246, 232, 0.82);
+        }
+
+        .lg-features {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .lg-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.88rem;
+            color: rgba(250, 246, 232, 0.86);
+        }
+
+        .lg-features i { color: #d8b877; font-size: 1rem; }
+
+        /* ---------------------------------------------------------------
+           Responsive
+           --------------------------------------------------------------- */
+        @media (max-width: 991.98px) {
+            .lg-shell { grid-template-columns: minmax(0, 1fr); }
+            .lg-aside { display: none; }
+            .lg-pane {
+                min-height: 100vh;
+                min-height: 100dvh;
+                border-right: 0;
+                padding: clamp(1.25rem, 6vw, 2.5rem);
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .lg-pane { align-items: flex-start; padding: 1.15rem 1rem 1.5rem; }
+            .lg-wrap { max-width: 100%; }
+            .lg-brand { margin-bottom: 1.25rem; }
+            .lg-brand__logo { width: 48px; height: 48px; border-radius: 14px; }
+            .lg-brand__name { font-size: 1.28rem; }
+            .lg-brand__sub { letter-spacing: 0.24em; }
+            .lg-lead { margin-bottom: 1.25rem; }
+            .lg-row { gap: 0.5rem; }
+            .lg-foot { margin-top: 1.35rem; }
+        }
+
+        @media (max-width: 359.98px) {
+            .lg-brand { gap: 0.65rem; }
+            .lg-brand__logo { width: 42px; height: 42px; }
+            .lg-brand__name { font-size: 1.15rem; }
+            .lg-brand__sub { font-size: 0.54rem; letter-spacing: 0.2em; }
+        }
+    </style>
+</head>
+
+<body class="lg-body">
+    <div class="lg-shell">
+        <main class="lg-pane">
+            <div class="lg-wrap">
+                <header class="lg-brand">
+                    <img class="lg-brand__logo" src="/assets/images/logo.png"
+                         alt="Alhamdulillahi Academy crest">
+                    <div class="lg-brand__text">
+                        <span class="lg-brand__name">Alhamdulillahi</span>
+                        <span class="lg-brand__sub">Academy</span>
+                    </div>
+                </header>
+
+                <p class="lg-motto">Allah is our strength</p>
+                <h1 class="lg-title">Welcome back</h1>
+                <p class="lg-lead">Sign in to access your school dashboard.</p>
+
+                <% if (typeof success !== 'undefined' && success) { %>
+                <div class="lg-alert lg-alert--success" role="status">
+                    <i class="mdi mdi-check-circle-outline"></i>
+                    <span><%= success %></span>
+                </div>
+                <% } %>
+
+                <% if (typeof error !== 'undefined' && error) { %>
+                <div class="lg-alert lg-alert--error" role="alert">
+                    <i class="mdi mdi-alert-outline"></i>
+                    <span><%= error %></span>
+                </div>
+                <% } %>
+
+                <form action="/login" method="post" id="loginForm" novalidate>
+                    <div class="lg-field">
+                        <label for="email" class="form-label">Email address</label>
+                        <input class="form-control" type="email" id="email" name="email"
+                               placeholder="you@example.com" autocomplete="email" required>
+                        <div class="invalid-feedback" id="emailError">
+                            Please enter a valid email address.
+                        </div>
+                    </div>
+
+                    <div class="lg-field">
+                        <label for="credential" class="form-label">Password</label>
+                        <div class="lg-password">
+                            <input class="form-control" type="password" id="credential" name="credential"
+                                   placeholder="Enter your password" autocomplete="current-password" required>
+                            <button type="button" class="lg-eye" id="togglePasswordBtn"
+                                    aria-label="Show password" title="Show password">
+                                <i class="mdi mdi-eye-outline" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                        <div class="text-danger small mt-1" id="credentialError" style="display: none;">
+                            Password is required to sign in.
+                        </div>
+                        <p class="lg-hint">
+                            Students sign in with their email and the password issued by their
+                            teacher or administrator.
+                        </p>
+                    </div>
+
+                    <div class="lg-row">
+                        <label class="form-check" for="rememberMe">
+                            <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe">
+                            <span class="form-check-label">Remember me</span>
+                        </label>
+                        <span class="lg-help">
+                            <i class="mdi mdi-help-circle-outline"></i> Need help? Contact admin
+                        </span>
+                    </div>
+
+                    <button class="btn btn-primary lg-submit" type="submit" id="submitBtn">
+                        <span id="submitBtnText"><i class="mdi mdi-login"></i> Sign In to Portal</span>
+                        <span id="submitBtnSpinner" class="spinner-border spinner-border-sm ms-2 d-none"
+                              role="status" aria-hidden="true"></span>
+                    </button>
+                </form>
+
+                <footer class="lg-foot">
+                    &copy; <span id="year">2026</span> Alhamdulillahi Academy ·
+                    Powered by <strong>QuDex Technologies</strong>
+                </footer>
+            </div>
+        </main>
+
+        <aside class="lg-aside" aria-hidden="true">
+            <div class="lg-aside__inner">
+                <p class="lg-aside__eyebrow">School Management Portal</p>
+                <h2 class="lg-aside__title">Alhamdulillahi Academy</h2>
+                <p class="lg-aside__lead">
+                    One place for students, teachers, classes, examinations and results —
+                    built to keep the school day organised.
+                </p>
+                <ul class="lg-features">
+                    <li><i class="mdi mdi-check-circle"></i> Students, teachers &amp; class records</li>
+                    <li><i class="mdi mdi-check-circle"></i> CBT assessments, marking &amp; results</li>
+                    <li><i class="mdi mdi-check-circle"></i> Attendance, fees &amp; academic reports</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const loginForm = document.getElementById('loginForm');
+            const emailInput = document.getElementById('email');
+            const emailError = document.getElementById('emailError');
+            const credentialInput = document.getElementById('credential');
+            const credentialError = document.getElementById('credentialError');
+            const toggleBtn = document.getElementById('togglePasswordBtn');
+            const toggleIcon = document.getElementById('toggleIcon');
+
+            document.getElementById('year').textContent = new Date().getFullYear();
+
+            function showError(input, errorEl, message) {
+                input.classList.add('is-invalid');
+                if (message) errorEl.textContent = message;
+                errorEl.style.display = 'block';
+            }
+
+            function clearError(input, errorEl) {
+                input.classList.remove('is-invalid');
+                errorEl.style.display = 'none';
+            }
+
+            toggleBtn.addEventListener('click', function () {
+                const showing = credentialInput.type === 'text';
+                credentialInput.type = showing ? 'password' : 'text';
+                toggleIcon.className = showing ? 'mdi mdi-eye-outline' : 'mdi mdi-eye-off-outline';
+                toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+            });
+
+            emailInput.addEventListener('input', function () {
+                clearError(emailInput, emailError);
+            });
+
+            credentialInput.addEventListener('input', function () {
+                clearError(credentialInput, credentialError);
+            });
+
+            loginForm.addEventListener('submit', function (e) {
+                let isValid = true;
+                const emailVal = emailInput.value.trim();
+                const credentialVal = credentialInput.value.trim();
+                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                if (!emailVal) {
+                    showError(emailInput, emailError, 'Email address is required.');
+                    isValid = false;
+                } else if (!emailPattern.test(emailVal)) {
+                    showError(emailInput, emailError, 'Please enter a valid email address.');
+                    isValid = false;
+                } else {
+                    clearError(emailInput, emailError);
+                }
+
+                if (!credentialVal) {
+                    showError(credentialInput, credentialError, 'Password is required to sign in.');
+                    isValid = false;
+                } else {
+                    clearError(credentialInput, credentialError);
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                    if (emailInput.classList.contains('is-invalid')) {
+                        emailInput.focus();
+                    } else {
+                        credentialInput.focus();
+                    }
+                    return;
+                }
+
+                document.getElementById('submitBtnText').classList.add('opacity-50');
+                document.getElementById('submitBtnSpinner').classList.remove('d-none');
+                document.getElementById('submitBtn').disabled = true;
+            });
+
+            emailInput.focus();
+        });
+    </script>
+</body>
+
+</html>
